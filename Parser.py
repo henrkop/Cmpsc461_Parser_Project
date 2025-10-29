@@ -88,7 +88,7 @@ class Lexer:
 
         self.tokens.append(("EOF", " "))
 
-        pass
+        return self.tokens
 
 class Parser:
     """
@@ -166,7 +166,7 @@ class Parser:
             identifier = self.expect("IDENTIFIER")
             self.expect("EQUALS")
             expr = self.parse_expression()
-            return Assignment(identifier[1], expr)
+            return Assignment(identifier, expr)
         
         elif self.current_token()[0] == "IF":
             return self.parse_if_stmt()
@@ -239,7 +239,7 @@ class Parser:
 
         bodyBlock = self.parse_block()
 
-        return ForStatement(loopVar[1], start, end, bodyBlock)
+        return ForStatement(loopVar, start, end, bodyBlock)
 
 
     # TODO: Implement this function
@@ -320,7 +320,7 @@ class Parser:
         while self.current_token()[0] == "OR":
             operator = self.expect("OR")
             right = self.parse_boolean_term()
-            left = LogicalOperation(left, operator[1], right) #making the logical operator 'left' creates the left assoc structure
+            left = LogicalOperation(left, operator, right) #making the logical operator 'left' creates the left assoc structure
 
         return left 
 
@@ -343,7 +343,7 @@ class Parser:
         while self.current_token()[0] == "AND":
             operator = self.expect("AND")
             right = self.parse_boolean_factor()
-            left = LogicalOperation(left, operator[1], right) #making the logical operator 'left' creates the left assoc structure
+            left = LogicalOperation(left, operator, right) #making the logical operator 'left' creates the left assoc structure
 
         return left
 
@@ -362,7 +362,7 @@ class Parser:
         if self.current_token()[0] == "NOT": 
             operator = self.expect("NOT")
             expr = self.parse_boolean_factor()
-            return UnaryOperation(operator[1], expr)
+            return UnaryOperation(operator, expr)
         
         return self.parse_comparison()
 
@@ -385,7 +385,7 @@ class Parser:
             operator = self.current_token()
             self.advance()
             right = self.parse_expression()
-            left = BinaryOperation(left, operator[1], right)
+            left = BinaryOperation(left, operator, right)
 
         return left
 
@@ -406,7 +406,7 @@ class Parser:
             operator = self.current_token()
             self.advance()
             right = self.parse_term()
-            left = BinaryOperation(left, operator[1], right)
+            left = BinaryOperation(left, operator, right)
 
         return left
 
@@ -426,7 +426,7 @@ class Parser:
             operator = self.current_token()
             self.advance()
             right = self.parse_factor()
-            left = BinaryOperation(left, operator[1], right)
+            left = BinaryOperation(left, operator, right)
 
         return left
 
@@ -444,7 +444,7 @@ class Parser:
             operator = self.current_token()
             self.advance()
             expr = self.parse_factor()
-            return UnaryOperation(operator[1], expr)
+            return UnaryOperation(operator, expr)
         
         return self.parse_primary()
 
@@ -467,11 +467,11 @@ class Parser:
 
         if self.current_token()[0] == "NUMBER":
             num = self.expect("NUMBER")
-            return num[1]
+            return num
 
         elif self.current_token()[0] == "IDENTIFIER":
             id = self.expect("IDENTIFIER")
-            return id[1]
+            return id
         
         elif self.current_token()[0] == "LPAREN":
             self.advance()
