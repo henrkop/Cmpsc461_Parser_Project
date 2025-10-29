@@ -162,7 +162,7 @@ class Parser:
         """
 
         if self.current_token()[0] == "IDENTIFIER":
-            #expecting identifier = expr
+            #expecting "identifier" "=" "expr"
             identifier = self.expect("IDENTIFIER")
             self.expect("EQUALS")
             expr = self.parse_expression()
@@ -225,15 +225,15 @@ class Parser:
 
         self.expect("FOR") #consume the for
 
-        loopVar = self.expect("IDENTIFIER")
+        loopVar = self.expect("IDENTIFIER") #store the loop variable, and advance
 
-        self.expect("EQUALS")
+        self.expect("EQUALS") #advance, but use expect for an extra check
 
-        start = self.parse_expression()
+        start = self.parse_expression() #storing where the for loop is starting this will be an expression
 
         self.expect("TO")
 
-        end = self.parse_expression()
+        end = self.parse_expression() #store the epxression that shows where the loop is ending
 
         self.expect("COLON")
 
@@ -253,14 +253,14 @@ class Parser:
         `PrintStatement` AST node containing the list of arguments.
         """
 
-        self.expect("PRINT")
+        self.expect("PRINT") #we dont need the information from these but we use expect as a layer of security with the syntax
         self.expect("LPAREN")
 
         args = []
-        if self.current_token()[0] in ("NUMBER", "IDENTIFIER", "LPAREN", "PLUS", "MINUS", "NOT"): #parse arg list only if there are arguments in the print statement
+        if self.current_token()[0] in ("NUMBER", "IDENTIFIER", "LPAREN", "PLUS", "MINUS", "NOT"): #parse arg list only if there are arguments in the print statement (allows for ())
             args = self.parse_arg_list()
 
-        self.expect("RPAREN")
+        self.expect("RPAREN") #make sure the parentesis are matched and closed
 
         return PrintStatement(args)
 
@@ -466,7 +466,7 @@ class Parser:
         """
 
         if self.current_token()[0] == "NUMBER":
-            num = self.expect("NUMBER")
+            num = self.expect("NUMBER") #stop recursion by returning the token here
             return num
 
         elif self.current_token()[0] == "IDENTIFIER":
@@ -476,7 +476,7 @@ class Parser:
         elif self.current_token()[0] == "LPAREN":
             self.advance()
             expr = self.parse_boolean_expression()
-            self.expect("RPAREN")
+            self.expect("RPAREN") #ensures parenteseis are closed
             return expr
         else:
             raise SyntaxError()
